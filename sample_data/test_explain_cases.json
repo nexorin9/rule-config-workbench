@@ -1,0 +1,170 @@
+{
+  "version": "1.0",
+  "description": "规则解释测试用例集，覆盖各种拦截场景",
+  "test_cases": [
+    {
+      "id": "TC_001",
+      "description": "正常场景：成人糖尿病患者使用二甲双胍，应通过",
+      "request": {"drug_code": "D006", "diagnosis_code": "ICD:E11", "patient_age": 45, "patient_gender": "male", "province_code": "GD"},
+      "expected_outcome": "allowed",
+      "expected_matched_rule": "RULE_INCLUSION_001"
+    },
+    {
+      "id": "TC_002",
+      "description": "拦截场景：未成年患者使用二甲双胍，应被拦截",
+      "request": {"drug_code": "D006", "diagnosis_code": "ICD:E11", "patient_age": 14, "patient_gender": "female", "province_code": "GD"},
+      "expected_outcome": "blocked",
+      "expected_blocked_reason": "年龄<18岁，二甲双胍禁用于18岁以下患者"
+    },
+    {
+      "id": "TC_003",
+      "description": "正常场景：成人细菌感染使用阿莫西林（皮试阴性），应通过",
+      "request": {"drug_code": "D001", "diagnosis_code": "ICD:J01", "patient_age": 30, "patient_gender": "male", "province_code": "GD", "skin_test_result": "negative"},
+      "expected_outcome": "allowed",
+      "expected_matched_rule": "RULE_CYCLE_001"
+    },
+    {
+      "id": "TC_004",
+      "description": "拦截场景：未成年患者使用阿莫西林，应被拦截",
+      "request": {"drug_code": "D001", "diagnosis_code": "ICD:J02", "patient_age": 10, "patient_gender": "female", "province_code": "GD"},
+      "expected_outcome": "blocked",
+      "expected_blocked_reason": "年龄<18岁，该药品禁用"
+    },
+    {
+      "id": "TC_005",
+      "description": "正常场景：成人高脂血症使用阿托伐他汀，应通过",
+      "request": {"drug_code": "D018", "diagnosis_code": "ICD:E78", "patient_age": 55, "patient_gender": "male", "province_code": "GD", "LDL_C": 4.5, "statin_tolerance": "tolerant"},
+      "expected_outcome": "allowed",
+      "expected_matched_rule": "RULE_INCLUSION_003"
+    },
+    {
+      "id": "TC_006",
+      "description": "拦截场景：他汀不耐受患者使用阿托伐他汀，应被拦截",
+      "request": {"drug_code": "D018", "diagnosis_code": "ICD:E78", "patient_age": 60, "patient_gender": "female", "province_code": "GD", "LDL_C": 3.8, "statin_tolerance": "intolerant"},
+      "expected_outcome": "blocked",
+      "expected_blocked_reason": "患者对他汀类药物不耐受"
+    },
+    {
+      "id": "TC_007",
+      "description": "正常场景：成人消化性溃疡使用奥美拉唑，应通过",
+      "request": {"drug_code": "D023", "diagnosis_code": "ICD:K25", "patient_age": 40, "patient_gender": "male", "province_code": "GD", "gastroscopy_result": "confirmed"},
+      "expected_outcome": "allowed",
+      "expected_matched_rule": "RULE_REDUNDANCY_001"
+    },
+    {
+      "id": "TC_008",
+      "description": "拦截场景：18岁以下患者使用左氧氟沙星，应被拦截",
+      "request": {"drug_code": "D004", "diagnosis_code": "ICD:J01", "patient_age": 16, "patient_gender": "male", "province_code": "GD"},
+      "expected_outcome": "blocked",
+      "expected_blocked_reason": "年龄<18岁，喹诺酮类药物禁用于未成年人"
+    },
+    {
+      "id": "TC_009",
+      "description": "正常场景：肾功能正常的成人患者使用左氧氟沙星，应通过",
+      "request": {"drug_code": "D004", "diagnosis_code": "ICD:J01", "patient_age": 35, "patient_gender": "male", "province_code": "GD", "kidney_function": "normal"},
+      "expected_outcome": "allowed",
+      "expected_matched_rule": "RULE_CYCLE_002"
+    },
+    {
+      "id": "TC_010",
+      "description": "正常场景：过敏患者使用氯雷他定，应通过",
+      "request": {"drug_code": "D010", "diagnosis_code": "ICD:J30", "patient_age": 28, "patient_gender": "female", "province_code": "GD"},
+      "expected_outcome": "allowed"
+    },
+    {
+      "id": "TC_011",
+      "description": "正常场景：成人高血压患者使用氨氯地平，应通过",
+      "request": {"drug_code": "D014", "diagnosis_code": "ICD:I10", "patient_age": 50, "patient_gender": "male", "province_code": "GD"},
+      "expected_outcome": "allowed"
+    },
+    {
+      "id": "TC_012",
+      "description": "正常场景：成人高血压患者使用贝那普利，应通过",
+      "request": {"drug_code": "D015", "diagnosis_code": "ICD:I10", "patient_age": 55, "patient_gender": "male", "province_code": "GD"},
+      "expected_outcome": "allowed"
+    },
+    {
+      "id": "TC_013",
+      "description": "拦截场景：阿司匹林与氯吡格雷联用需评估出血风险",
+      "request": {"drug_code": "D017", "diagnosis_code": "ICD:I20", "patient_age": 65, "patient_gender": "male", "province_code": "GD", "concurrent_drugs": ["D019"]},
+      "expected_outcome": "warning",
+      "expected_warning": "抗血小板药物联用需评估出血风险"
+    },
+    {
+      "id": "TC_014",
+      "description": "正常场景：成人哮喘患者使用布地奈德吸入剂，应通过",
+      "request": {"drug_code": "D033", "diagnosis_code": "ICD:J45", "patient_age": 35, "patient_gender": "female", "province_code": "GD"},
+      "expected_outcome": "allowed"
+    },
+    {
+      "id": "TC_015",
+      "description": "正常场景：成人急性支气管炎使用氨溴索，应通过",
+      "request": {"drug_code": "D032", "diagnosis_code": "ICD:J20", "patient_age": 40, "patient_gender": "male", "province_code": "GD"},
+      "expected_outcome": "allowed"
+    },
+    {
+      "id": "TC_016",
+      "description": "正常场景：骨质疏松患者使用阿仑膦酸钠，应通过",
+      "request": {"drug_code": "D048", "diagnosis_code": "ICD:M81", "patient_age": 65, "patient_gender": "female", "province_code": "GD"},
+      "expected_outcome": "allowed"
+    },
+    {
+      "id": "TC_017",
+      "description": "拦截场景：严重肾功能不全患者使用二甲双胍，应被拦截",
+      "request": {"drug_code": "D006", "diagnosis_code": "ICD:E11", "patient_age": 60, "patient_gender": "male", "province_code": "GD", "eGFR": 25},
+      "expected_outcome": "blocked",
+      "expected_blocked_reason": "eGFR<30，二甲双胍禁用于重度肾功能不全患者"
+    },
+    {
+      "id": "TC_018",
+      "description": "正常场景：缺铁性贫血患者使用多糖铁复合物，应通过",
+      "request": {"drug_code": "D043", "diagnosis_code": "ICD:D50", "patient_age": 30, "patient_gender": "female", "province_code": "GD"},
+      "expected_outcome": "allowed"
+    },
+    {
+      "id": "TC_019",
+      "description": "正常场景：甲减患者使用左甲状腺素钠（假设在目录外），应通过",
+      "request": {"drug_code": "D999", "diagnosis_code": "ICD:E03", "patient_age": 45, "patient_gender": "female", "province_code": "GD"},
+      "expected_outcome": "allowed"
+    },
+    {
+      "id": "TC_020",
+      "description": "拦截场景：孕妇使用含麝香成分药品（假设规则），应被拦截",
+      "request": {"drug_code": "DXXX", "diagnosis_code": "ICD:O80", "patient_age": 28, "patient_gender": "female", "province_code": "GD", "pregnancy": true},
+      "expected_outcome": "blocked",
+      "expected_blocked_reason": "该药品禁用于妊娠期妇女"
+    },
+    {
+      "id": "TC_021",
+      "description": "正常场景：类风湿关节炎患者使用甲氨蝶呤，应通过",
+      "request": {"drug_code": "D039", "diagnosis_code": "ICD:M05", "patient_age": 50, "patient_gender": "female", "province_code": "GD"},
+      "expected_outcome": "allowed"
+    },
+    {
+      "id": "TC_022",
+      "description": "拦截场景：肝功能异常患者使用甲氨蝶呤，应被拦截或减量",
+      "request": {"drug_code": "D039", "diagnosis_code": "ICD:M05", "patient_age": 55, "patient_gender": "male", "province_code": "GD", "liver_function": "abnormal"},
+      "expected_outcome": "blocked",
+      "expected_blocked_reason": "肝功能异常，甲氨蝶呤禁用或需调整剂量"
+    },
+    {
+      "id": "TC_023",
+      "description": "正常场景：成人尿路感染使用呋喃妥因，应通过",
+      "request": {"drug_code": "D021", "diagnosis_code": "ICD:N30", "patient_age": 35, "patient_gender": "female", "province_code": "GD"},
+      "expected_outcome": "allowed"
+    },
+    {
+      "id": "TC_024",
+      "description": "拦截场景：G6PD缺乏患者使用甲硝唑（假设溶血风险），应被拦截",
+      "request": {"drug_code": "D005", "diagnosis_code": "ICD:J00", "patient_age": 30, "patient_gender": "male", "province_code": "GD", "G6PD_deficiency": true},
+      "expected_outcome": "blocked",
+      "expected_blocked_reason": "G6PD缺乏患者禁用甲硝唑，存在溶血风险"
+    },
+    {
+      "id": "TC_025",
+      "description": "正常场景：急性疼痛患者使用布洛芬，应通过",
+      "request": {"drug_code": "D012", "diagnosis_code": "ICD:M54", "patient_age": 40, "patient_gender": "male", "province_code": "GD"},
+      "expected_outcome": "allowed"
+    }
+  ]
+}

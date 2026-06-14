@@ -1,0 +1,17 @@
+database:
+  host: "localhost"
+  port: 5432
+  user: "postgres"
+  password: "postgres"
+  name: "rule_config_workbench"
+
+redis:
+  addr: "localhost:6379"
+  ttl_hours: 24
+
+api:
+  port: "8080"
+  log_level: "info"
+
+app:
+  host: "0.0.0.0"

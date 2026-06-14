@@ -1,0 +1,75 @@
+# Git
+.git
+.gitignore
+
+# Development files
+*.md
+!README.md
+*.log
+*.tmp
+*.temp
+
+# Python
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.mypy_cache
+.ruff_cache
+
+# Node
+node_modules/
+dist/
+build/
+coverage/
+.npm
+.yarn
+
+# Go
+target/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Test files
+*_test.go
+*_test.js
+*_test.ts
+*_test.tsx
+*.test.*
+*.spec.*
+coverage/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Score / round metadata
+score.json
+discoveries.md
+progress.txt
+task.json
+ideas.md
+research.md
+spec.md
+plan.md
+CLAUDE.md
+
+# Data
+logs/
+data/
+*.db
+*.sqlite
+
+# OS
+.DS_Store
+Thumbs.db

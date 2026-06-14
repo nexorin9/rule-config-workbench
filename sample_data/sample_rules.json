@@ -1,0 +1,144 @@
+{
+  "version": "1.0",
+  "description": "医保规则样例集，包含预设冲突用于测试",
+  "rules": [
+    {
+      "id": "RULE_CYCLE_001",
+      "name": "青霉素类抗生素循环依赖规则",
+      "version": 1,
+      "nodes": [
+        {"id": "N1", "type": "drug_condition", "label": "阿莫西林（D001）", "conditions": {"drug_code": "D001"}},
+        {"id": "N2", "type": "diagnosis_condition", "label": "细菌感染诊断", "conditions": {"diagnosis_code": "ICD:J01-J06"}},
+        {"id": "N3", "type": "age_condition", "label": "18岁以下禁用", "conditions": {"min_age": 18}},
+        {"id": "N4", "type": "combination", "label": "需皮试阴性", "conditions": {"test_required": "skin_test_negative"}},
+        {"id": "N5", "type": "drug_condition", "label": "青霉素类复用", "conditions": {"drug_code_in": ["D001", "D002"]}}
+      ],
+      "edges": [
+        {"id": "E1", "source_id": "N2", "target_id": "N1", "relation_type": "requires"},
+        {"id": "E2", "source_id": "N1", "target_id": "N3", "relation_type": "requires"},
+        {"id": "E3", "source_id": "N3", "target_id": "N4", "relation_type": "requires"},
+        {"id": "E4", "source_id": "N4", "target_id": "N5", "relation_type": "requires"},
+        {"id": "E5", "source_id": "N5", "target_id": "N1", "relation_type": "requires"}
+      ]
+    },
+    {
+      "id": "RULE_CYCLE_002",
+      "name": "喹诺酮类循环规则",
+      "version": 1,
+      "nodes": [
+        {"id": "N1", "type": "drug_condition", "label": "左氧氟沙星（D004）", "conditions": {"drug_code": "D004"}},
+        {"id": "N2", "type": "age_condition", "label": "年龄限制", "conditions": {"min_age": 18}},
+        {"id": "N3", "type": "gender_condition", "label": "性别限制", "conditions": {"gender": "female"}},
+        {"id": "N4", "type": "combination", "label": "需肾功正常", "conditions": {"kidney_function": "normal"}},
+        {"id": "N5", "type": "combination", "label": "需皮试", "conditions": {"test_required": "skin_test"}},
+        {"id": "N6", "type": "drug_condition", "label": "喹诺酮类", "conditions": {"drug_code": "D004"}}
+      ],
+      "edges": [
+        {"id": "E1", "source_id": "N1", "target_id": "N2", "relation_type": "requires"},
+        {"id": "E2", "source_id": "N2", "target_id": "N3", "relation_type": "requires"},
+        {"id": "E3", "source_id": "N3", "target_id": "N4", "relation_type": "requires"},
+        {"id": "E4", "source_id": "N4", "target_id": "N5", "relation_type": "requires"},
+        {"id": "E5", "source_id": "N5", "target_id": "N6", "relation_type": "requires"},
+        {"id": "E6", "source_id": "N6", "target_id": "N1", "relation_type": "requires"}
+      ]
+    },
+    {
+      "id": "RULE_INCLUSION_001",
+      "name": "二甲双胍糖尿病基础用药规则（完整版）",
+      "version": 1,
+      "nodes": [
+        {"id": "N1", "type": "drug_condition", "label": "二甲双胍（D006）", "conditions": {"drug_code": "D006"}},
+        {"id": "N2", "type": "diagnosis_condition", "label": "2型糖尿病", "conditions": {"diagnosis_code": "ICD:E11"}},
+        {"id": "N3", "type": "age_condition", "label": "年龄≥18岁", "conditions": {"min_age": 18}},
+        {"id": "N4", "type": "combination", "label": "空腹血糖>7.0", "conditions": {"fasting_glucose": {"gt": 7.0}}},
+        {"id": "N5", "type": "combination", "label": "HbA1c>7%", "conditions": {"HbA1c": {"gt": 7.0}}},
+        {"id": "N6", "type": "combination", "label": "eGFR≥30", "conditions": {"eGFR": {"gte": 30}}},
+        {"id": "N7", "type": "combination", "label": "肝功能正常", "conditions": {"liver_function": "normal"}}
+      ],
+      "edges": [
+        {"id": "E1", "source_id": "N2", "target_id": "N1", "relation_type": "requires"},
+        {"id": "E2", "source_id": "N1", "target_id": "N3", "relation_type": "requires"},
+        {"id": "E3", "source_id": "N3", "target_id": "N4", "relation_type": "requires"},
+        {"id": "E4", "source_id": "N4", "target_id": "N5", "relation_type": "requires"},
+        {"id": "E5", "source_id": "N5", "target_id": "N6", "relation_type": "requires"},
+        {"id": "E6", "source_id": "N6", "target_id": "N7", "relation_type": "requires"}
+      ]
+    },
+    {
+      "id": "RULE_INCLUSION_002",
+      "name": "二甲双胍用药规则（简化版-包含关系冲突）",
+      "version": 1,
+      "nodes": [
+        {"id": "N1", "type": "drug_condition", "label": "二甲双胍（D006）", "conditions": {"drug_code": "D006"}},
+        {"id": "N2", "type": "diagnosis_condition", "label": "2型糖尿病", "conditions": {"diagnosis_code": "ICD:E11"}},
+        {"id": "N3", "type": "age_condition", "label": "年龄≥18岁", "conditions": {"min_age": 18}},
+        {"id": "N4", "type": "combination", "label": "空腹血糖>7.0", "conditions": {"fasting_glucose": {"gt": 7.0}}}
+      ],
+      "edges": [
+        {"id": "E1", "source_id": "N2", "target_id": "N1", "relation_type": "requires"},
+        {"id": "E2", "source_id": "N1", "target_id": "N3", "relation_type": "requires"},
+        {"id": "E3", "source_id": "N3", "target_id": "N4", "relation_type": "requires"}
+      ]
+    },
+    {
+      "id": "RULE_INCLUSION_003",
+      "name": "他汀类调脂药规则（完整版）",
+      "version": 1,
+      "nodes": [
+        {"id": "N1", "type": "drug_condition", "label": "阿托伐他汀（D018）", "conditions": {"drug_code": "D018"}},
+        {"id": "N2", "type": "diagnosis_condition", "label": "高脂血症", "conditions": {"diagnosis_code": "ICD:E78"}},
+        {"id": "N3", "type": "combination", "label": "LDL-C>3.4", "conditions": {"LDL_C": {"gt": 3.4}}},
+        {"id": "N4", "type": "combination", "label": "他汀类耐受", "conditions": {"statin_tolerance": "tolerant"}},
+        {"id": "N5", "type": "age_condition", "label": "年龄≥18岁", "conditions": {"min_age": 18}}
+      ],
+      "edges": [
+        {"id": "E1", "source_id": "N2", "target_id": "N1", "relation_type": "requires"},
+        {"id": "E2", "source_id": "N1", "target_id": "N3", "relation_type": "requires"},
+        {"id": "E3", "source_id": "N3", "target_id": "N4", "relation_type": "requires"},
+        {"id": "E4", "source_id": "N4", "target_id": "N5", "relation_type": "requires"}
+      ]
+    },
+    {
+      "id": "RULE_INCLUSION_004",
+      "name": "他汀类调脂药规则（简化版-包含关系冲突）",
+      "version": 1,
+      "nodes": [
+        {"id": "N1", "type": "drug_condition", "label": "阿托伐他汀（D018）", "conditions": {"drug_code": "D018"}},
+        {"id": "N2", "type": "diagnosis_condition", "label": "高脂血症", "conditions": {"diagnosis_code": "ICD:E78"}},
+        {"id": "N3", "type": "combination", "label": "LDL-C>3.4", "conditions": {"LDL_C": {"gt": 3.4}}}
+      ],
+      "edges": [
+        {"id": "E1", "source_id": "N2", "target_id": "N1", "relation_type": "requires"},
+        {"id": "E2", "source_id": "N1", "target_id": "N3", "relation_type": "requires"}
+      ]
+    },
+    {
+      "id": "RULE_REDUNDANCY_001",
+      "name": "PPI类消化药规则A",
+      "version": 1,
+      "nodes": [
+        {"id": "N1", "type": "drug_condition", "label": "奥美拉唑（D023）", "conditions": {"drug_code": "D023"}},
+        {"id": "N2", "type": "diagnosis_condition", "label": "消化性溃疡", "conditions": {"diagnosis_code": "ICD:K25-K27"}},
+        {"id": "N3", "type": "combination", "label": "胃镜确诊", "conditions": {"gastroscopy": "confirmed"}}
+      ],
+      "edges": [
+        {"id": "E1", "source_id": "N2", "target_id": "N1", "relation_type": "requires"},
+        {"id": "E2", "source_id": "N1", "target_id": "N3", "relation_type": "requires"}
+      ]
+    },
+    {
+      "id": "RULE_REDUNDANCY_002",
+      "name": "PPI类消化药规则B（冗余-节点集完全相同）",
+      "version": 1,
+      "nodes": [
+        {"id": "N1", "type": "drug_condition", "label": "奥美拉唑（D023）", "conditions": {"drug_code": "D023"}},
+        {"id": "N2", "type": "diagnosis_condition", "label": "消化性溃疡", "conditions": {"diagnosis_code": "ICD:K25-K27"}},
+        {"id": "N3", "type": "combination", "label": "胃镜确诊", "conditions": {"gastroscopy": "confirmed"}}
+      ],
+      "edges": [
+        {"id": "E1", "source_id": "N2", "target_id": "N1", "relation_type": "requires"},
+        {"id": "E2", "source_id": "N1", "target_id": "N3", "relation_type": "requires"}
+      ]
+    }
+  ]
+}

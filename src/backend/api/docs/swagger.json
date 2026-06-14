@@ -1,0 +1,1015 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "contact": {}
+    },
+    "paths": {
+        "/api/v1/audit-logs": {
+            "get": {
+                "security": [
+                    {
+                        "APIKeyAuth": []
+                    }
+                ],
+                "description": "返回操作审计日志，支持分页",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Audit"
+                ],
+                "summary": "获取审计日志",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "default": 50,
+                        "description": "每页数量 (默认50,最大200)",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 0,
+                        "description": "偏移量",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.AuditLogsResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/rules": {
+            "get": {
+                "security": [
+                    {
+                        "APIKeyAuth": []
+                    }
+                ],
+                "description": "返回分页的规则列表",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rules"
+                ],
+                "summary": "获取规则列表",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "default": 20,
+                        "description": "每页数量 (默认20,最大200)",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 0,
+                        "description": "偏移量",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.ListRulesResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/api.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "APIKeyAuth": []
+                    }
+                ],
+                "description": "创建新规则及其关联的图节点和边",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rules"
+                ],
+                "summary": "创建规则",
+                "parameters": [
+                    {
+                        "description": "规则创建请求",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.CreateRuleRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/api.CreateRuleResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/rules/conflicts": {
+            "get": {
+                "security": [
+                    {
+                        "APIKeyAuth": []
+                    }
+                ],
+                "description": "对所有规则进行全量冲突检测，返回冲突报告",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rules"
+                ],
+                "summary": "冲突检测",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "按严重程度过滤 (high/medium/low)",
+                        "name": "severity",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "按冲突类型过滤 (CycleConflict/InclusionConflict/OverlapConflict/RedundancyConflict)",
+                        "name": "type",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.GetConflictsResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/rules/explain": {
+            "post": {
+                "security": [
+                    {
+                        "APIKeyAuth": []
+                    }
+                ],
+                "description": "根据药品编码和患者信息反向推理规则，生成人类可读说明",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rules"
+                ],
+                "summary": "规则解释",
+                "parameters": [
+                    {
+                        "description": "解释请求（药品编码、诊断、年龄、性别、省份）",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.ExplainRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.ExplainResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/rules/export": {
+            "get": {
+                "security": [
+                    {
+                        "APIKeyAuth": []
+                    }
+                ],
+                "description": "将所有规则导出为规则包（支持 JSON 和 YAML 格式）",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rules"
+                ],
+                "summary": "导出规则包",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "default": "json",
+                        "description": "导出格式 (json/yaml)",
+                        "name": "format",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/rules/import": {
+            "post": {
+                "security": [
+                    {
+                        "APIKeyAuth": []
+                    }
+                ],
+                "description": "从 JSON 格式导入完整规则包",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rules"
+                ],
+                "summary": "导入规则包",
+                "parameters": [
+                    {
+                        "description": "规则包 JSON",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.ImportRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.ImportResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/rules/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "APIKeyAuth": []
+                    }
+                ],
+                "description": "根据ID获取规则的完整信息，包括所有节点和边",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rules"
+                ],
+                "summary": "获取规则详情",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "规则ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.RuleResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/api.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/api.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "APIKeyAuth": []
+                    }
+                ],
+                "description": "更新现有规则及其节点和边（先删除旧数据再插入新数据）",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rules"
+                ],
+                "summary": "更新规则",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "规则ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "规则更新请求",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/api.CreateRuleRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/api.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/api.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "APIKeyAuth": []
+                    }
+                ],
+                "description": "删除指定ID的规则及其关联的图数据",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rules"
+                ],
+                "summary": "删除规则",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "规则ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/rules/{id}/version": {
+            "post": {
+                "security": [
+                    {
+                        "APIKeyAuth": []
+                    }
+                ],
+                "description": "为指定规则创建新的版本快照",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Versions"
+                ],
+                "summary": "创建规则版本快照",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "规则ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/api.CreateVersionResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/rules/{id}/versions": {
+            "get": {
+                "security": [
+                    {
+                        "APIKeyAuth": []
+                    }
+                ],
+                "description": "返回指定规则的所有版本记录",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Versions"
+                ],
+                "summary": "获取规则版本列表",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "规则ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/api.VersionResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/api.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "api.AuditLogEntry": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "example": "create"
+                },
+                "details": {
+                    "type": "string",
+                    "example": "created rule 药品适应症限制规则"
+                },
+                "entity_id": {
+                    "type": "string",
+                    "example": "rule-001"
+                },
+                "entity_type": {
+                    "type": "string",
+                    "example": "rule"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "log-001"
+                },
+                "operator": {
+                    "type": "string",
+                    "example": "admin"
+                },
+                "timestamp": {
+                    "type": "string",
+                    "example": "2026-01-01T00:00:00Z"
+                }
+            }
+        },
+        "api.AuditLogsResponse": {
+            "type": "object",
+            "properties": {
+                "limit": {
+                    "type": "integer",
+                    "example": 50
+                },
+                "logs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.AuditLogEntry"
+                    }
+                },
+                "offset": {
+                    "type": "integer",
+                    "example": 0
+                }
+            }
+        },
+        "api.ConditionInput": {
+            "type": "object",
+            "properties": {
+                "field": {
+                    "type": "string",
+                    "example": "drug_code"
+                },
+                "value": {}
+            }
+        },
+        "api.ConflictDetail": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string",
+                    "example": "规则A和规则B存在循环依赖"
+                },
+                "rule_a_id": {
+                    "type": "string",
+                    "example": "rule-001"
+                },
+                "rule_a_path": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "rule_b_id": {
+                    "type": "string",
+                    "example": "rule-002"
+                },
+                "rule_b_path": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "severity": {
+                    "type": "string",
+                    "enum": [
+                        "high",
+                        "medium",
+                        "low"
+                    ],
+                    "example": "high"
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "CycleConflict",
+                        "InclusionConflict",
+                        "OverlapConflict",
+                        "RedundancyConflict"
+                    ],
+                    "example": "CycleConflict"
+                }
+            }
+        },
+        "api.ConflictSummary": {
+            "type": "object",
+            "properties": {
+                "affected_rules_count": {
+                    "type": "integer"
+                },
+                "by_severity": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "integer"
+                    }
+                },
+                "by_type": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "integer"
+                    }
+                },
+                "total_conflicts": {
+                    "type": "integer"
+                }
+            }
+        },
+        "api.CreateRuleRequest": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "properties": {
+                "edges": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.EdgeInput"
+                    }
+                },
+                "id": {
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "药品适应症限制规则"
+                },
+                "nodes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.NodeInput"
+                    }
+                }
+            }
+        },
+        "api.CreateRuleResponse": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "药品适应症限制规则"
+                }
+            }
+        },
+        "api.CreateVersionResponse": {
+            "type": "object",
+            "properties": {
+                "rule_id": {
+                    "type": "string",
+                    "example": "rule-001"
+                },
+                "version_id": {
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440001"
+                },
+                "version_num": {
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "api.EdgeInput": {
+            "type": "object",
+            "required": [
+                "relation_type",
+                "source_id",
+                "target_id"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "example": "edge-001"
+                },
+                "relation_type": {
+                    "type": "string",
+                    "enum": [
+                        "requires",
+                        "conflicts",
+                        "implies",
+                        "depends_on"
+                    ],
+                    "example": "requires"
+                },
+                "source_id": {
+                    "type": "string",
+                    "example": "node-001"
+                },
+                "target_id": {
+                    "type": "string",
+                    "example": "node-002"
+                }
+            }
+        },
+        "api.ErrorResponse": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "type": "string",
+                    "example": "rule not found"
+                }
+            }
+        },
+        "api.ExplainRequest": {
+            "type": "object",
+            "required": [
+                "drug_code"
+            ],
+            "properties": {
+                "diagnosis_code": {
+                    "type": "string",
+                    "example": "A49.901"
+                },
+                "drug_code": {
+                    "type": "string",
+                    "example": "J01CR02"
+                },
+                "patient_age": {
+                    "type": "integer",
+                    "example": 65
+                },
+                "patient_gender": {
+                    "type": "string",
+                    "enum": [
+                        "M",
+                        "F"
+                    ],
+                    "example": "M"
+                },
+                "province_code": {
+                    "type": "string",
+                    "example": "310000"
+                }
+            }
+        },
+        "api.ExplainResponse": {
+            "type": "object",
+            "properties": {
+                "blocked_reason": {
+                    "type": "string",
+                    "example": "缺少细菌性肺炎诊断"
+                },
+                "confidence_score": {
+                    "type": "number",
+                    "example": 0.92
+                },
+                "matched_rule_id": {
+                    "type": "string",
+                    "example": "rule-001"
+                },
+                "readable_text": {
+                    "type": "string",
+                    "example": "该药品【阿莫西林克拉维酸钾】对于年龄65岁以上男性患者有限制：需要细菌性肺炎诊断方可使用"
+                },
+                "rule_path": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "api.GetConflictsResponse": {
+            "type": "object",
+            "properties": {
+                "affected_rules": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "conflict_type": {
+                    "type": "string"
+                },
+                "conflicts": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.ConflictDetail"
+                    }
+                },
+                "summary": {
+                    "$ref": "#/definitions/api.ConflictSummary"
+                },
+                "total_checked": {
+                    "type": "integer",
+                    "example": 100
+                }
+            }
+        },
+        "api.ImportRequest": {
+            "type": "object",
+            "properties": {
+                "package": {}
+            }
+        },
+        "api.ImportResponse": {
+            "type": "object",
+            "properties": {
+                "imported": {
+                    "type": "integer",
+                    "example": 10
+                },
+                "total": {
+                    "type": "integer",
+                    "example": 10
+                }
+            }
+        },
+        "api.ListRulesResponse": {
+            "type": "object",
+            "properties": {
+                "limit": {
+                    "type": "integer",
+                    "example": 20
+                },
+                "offset": {
+                    "type": "integer",
+                    "example": 0
+                },
+                "rules": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.RuleResponse"
+                    }
+                }
+            }
+        },
+        "api.NodeInput": {
+            "type": "object",
+            "required": [
+                "label",
+                "type"
+            ],
+            "properties": {
+                "conditions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.ConditionInput"
+                    }
+                },
+                "id": {
+                    "type": "string",
+                    "example": "node-001"
+                },
+                "label": {
+                    "type": "string",
+                    "example": "药品适应症限制"
+                },
+                "position": {
+                    "$ref": "#/definitions/api.PositionInput"
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "drug_condition",
+                        "diagnosis_condition",
+                        "age_condition",
+                        "gender_condition",
+                        "combination"
+                    ],
+                    "example": "drug_condition"
+                }
+            }
+        },
+        "api.PositionInput": {
+            "type": "object",
+            "properties": {
+                "x": {
+                    "type": "number",
+                    "example": 100
+                },
+                "y": {
+                    "type": "number",
+                    "example": 200
+                }
+            }
+        },
+        "api.RuleResponse": {
+            "type": "object",
+            "properties": {
+                "edge_count": {
+                    "type": "integer"
+                },
+                "edges": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.EdgeInput"
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "node_count": {
+                    "type": "integer"
+                },
+                "nodes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.NodeInput"
+                    }
+                },
+                "version": {
+                    "type": "string"
+                }
+            }
+        },
+        "api.VersionInfo": {
+            "type": "object",
+            "properties": {
+                "changelog": {
+                    "type": "string",
+                    "example": "初始版本"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2026-01-01T00:00:00Z"
+                },
+                "created_by": {
+                    "type": "string",
+                    "example": "admin"
+                },
+                "version_id": {
+                    "type": "string",
+                    "example": "ver-001"
+                },
+                "version_num": {
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "api.VersionResponse": {
+            "type": "object",
+            "properties": {
+                "rule_id": {
+                    "type": "string",
+                    "example": "rule-001"
+                },
+                "versions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/api.VersionInfo"
+                    }
+                }
+            }
+        }
+    }
+}
